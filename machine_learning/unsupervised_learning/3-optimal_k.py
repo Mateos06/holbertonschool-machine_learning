@@ -10,11 +10,12 @@ def optimal_k(X, max_clusters, random_state):
 
     Args:
         X (numpy.ndarray): Data of shape (n_samples, n_features).
-        max_clusters (int): Maximum number of clusters to evaluate (>= 2).
+        max_clusters (int): Maximum number of clusters to evaluate.
         random_state (int): Random seed for reproducibility.
 
     Returns:
-        tuple: Lists of cluster counts, inertia values, and silhouette scores.
+        tuple: Lists of cluster counts, inertia values, and
+            silhouette scores.
     """
     ks = list(range(2, max_clusters + 1))
     inertia_values = []
@@ -22,7 +23,9 @@ def optimal_k(X, max_clusters, random_state):
 
     for k in ks:
         model = K_Means(X, n_clusters=k, random_state=random_state)
+
         inertia_values.append(float(model.inertia_))
+
         silhouette_values.append(
             float(metrics.silhouette_score(X, model.labels_))
         )
