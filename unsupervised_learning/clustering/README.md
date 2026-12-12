@@ -2,7 +2,7 @@
 
 # Clustering
 
-K-Means · Intra-cluster Variance · Choosing K · Gaussian Mixture Initialization
+K-Means · Intra-cluster Variance · Choosing K · Gaussian Mixtures · Ward Clustering
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
@@ -13,9 +13,9 @@ K-Means · Intra-cluster Variance · Choosing K · Gaussian Mixture Initializati
 
 ## Overview
 
-Clustering groups similar observations without using target labels. This project implements K-means with NumPy, measures how tightly points gather around their centroids, compares candidate cluster counts, and initializes the parameters of a Gaussian mixture model (GMM).
+Clustering groups similar observations without using target labels. This project implements K-means with NumPy, measures how tightly points gather around their centroids, compares candidate cluster counts, and fits Gaussian mixture models (GMMs).
 
-Tasks 0–4 are implemented. Files for tasks 5–12 are currently empty placeholders for later work.
+Tasks 0–9 use NumPy. Tasks 10–12 use scikit-learn and SciPy to fit clusters and Matplotlib to display a dendrogram.
 
 ## Goal
 
@@ -45,7 +45,11 @@ flowchart TD
     E -->|Yes| F[Return centroids and labels]
     F --> G[2: Calculate intra-cluster variance]
     G --> H[3: Compare candidate cluster counts]
-    F --> I[4: Initialize GMM priors, means and covariances]
+    F --> I[4: Initialize GMM parameters]
+    I --> J[5–8: Fit the mixture with EM]
+    J --> K[9: Compare models using BIC]
+    A --> L[10–11: Fit K-means and GMM with scikit-learn]
+    A --> M[12: Build a Ward dendrogram]
 ```
 
 ## Key ideas at a glance
@@ -85,14 +89,20 @@ Plot these reductions against K and look for diminishing improvements. The funct
 
 ### Gaussian mixture initialization
 
-Task 4 sets equal priors, uses K-means centroids as component means, and creates one identity covariance matrix per component. Fitting a GMM through expectation-maximization belongs to later tasks.
+Task 4 sets equal priors, uses K-means centroids as component means, and creates one identity covariance matrix per component. The expectation step uses Gaussian densities to assign each point a probability for each component. The maximization step uses these probabilities as weights to update the parameters. EM stops when the absolute change in log likelihood is at most `tol` or the iteration limit is reached. For numerically singular covariances, the EM loop adds a small diagonal adjustment.
+
+### Model selection and hierarchical clustering
+
+For a full covariance model, the number of free parameters is $p = (k-1) + kd + kd(d+1)/2$. Task 9 selects the smallest BIC, computed as $p \ln(n) - 2\ell$ for total log likelihood $\ell$. The search includes both endpoints and defaults to `kmax=n`. Set a smaller upper bound for large datasets.
+
+Ward clustering merges the pair of groups that produces the smallest increase in within-cluster sum of squares. Task 12 cuts the resulting tree at distance `dist` and displays the dendrogram.
 
 ## Requirements
 
 - Python 3 and NumPy; the repository's documented environment uses Python 3.10 on Ubuntu 22.04.
-- Matplotlib is optional for plotting cluster assignments or variance reductions.
+- Tasks 10 and 11 require scikit-learn. Task 12 requires SciPy and Matplotlib.
 - Python files start with `#!/usr/bin/env python3`, include module and function docstrings, and pass `pycodestyle`.
-- Tasks 0, 2, and 4 use no loops; tasks 1 and 3 use at most two loops each.
+- Tasks 0, 2, 4 and 5 use no loops. Tasks 1 and 3 allow two loops each. Tasks 6–9 allow one loop each.
 - Task 0 contains one `numpy.random.uniform` call. Task 1 contains two call sites: initial sampling and empty-cluster reinitialization. Runtime calls depend on how many empty clusters occur.
 - Tasks 3 and 4 import the required functions from the earlier numbered modules.
 
@@ -105,15 +115,23 @@ Task 4 sets equal priors, uses K-means centroids as component means, and creates
 | 2 | [2-variance.py](./2-variance.py) | `variance(X, C)` | Calculates the total squared distance to the nearest centroid |
 | 3 | [3-optimum.py](./3-optimum.py) | `optimum_k(X, kmin=1, kmax=None, iterations=1000)` | Returns K-means results and variance reductions for candidate cluster counts |
 | 4 | [4-initialize.py](./4-initialize.py) | `initialize(X, k)` | Returns equal priors, K-means means, and identity covariance matrices |
+| 5 | [5-pdf.py](./5-pdf.py) | `pdf(X, m, S)` | Returns one density per observation with a floor of `1e-300` |
+| 6 | [6-expectation.py](./6-expectation.py) | `expectation(X, pi, m, S)` | Returns responsibilities of shape `(k, n)` and total log likelihood |
+| 7 | [7-maximization.py](./7-maximization.py) | `maximization(X, g)` | Updates priors, means and covariances |
+| 8 | [8-EM.py](./8-EM.py) | `expectation_maximization(X, k, iterations=1000, tol=1e-5, verbose=False)` | Fits a GMM and returns parameters, responsibilities and log likelihood |
+| 9 | [9-BIC.py](./9-BIC.py) | `BIC(X, kmin=1, kmax=None, iterations=1000, tol=1e-5, verbose=False)` | Returns the best count and parameters plus likelihoods and BIC scores in ascending order of k |
+| 10 | [10-kmeans.py](./10-kmeans.py) | `kmeans(X, k)` | Returns scikit-learn centroids and labels |
+| 11 | [11-gmm.py](./11-gmm.py) | `gmm(X, k)` | Returns mixture parameters, labels and one BIC score for the supplied k |
+| 12 | [12-agglomerative.py](./12-agglomerative.py) | `agglomerative(X, dist)` | Displays a colored Ward dendrogram and returns labels |
 
-Invalid input returns `None` for tasks 0 and 2, `(None, None)` for tasks 1 and 3, and `(None, None, None)` for task 4.
+Tasks 0–9 return one `None` per output on failure. Tasks 10–12 use the libraries' own input validation.
 
 ## Getting Started
 
 Install the dependencies and enter this directory from the repository root:
 
 ```bash
-python3 -m pip install numpy pycodestyle
+python3 -m pip install numpy scipy scikit-learn matplotlib pycodestyle
 cd unsupervised_learning/clustering
 ```
 
@@ -149,7 +167,7 @@ Set the NumPy seed before a run to reproduce its random initialization. Feature 
 Check the implemented files' style with:
 
 ```bash
-pycodestyle 0-initialize.py 1-kmeans.py 2-variance.py 3-optimum.py 4-initialize.py
+pycodestyle *.py
 ```
 
 ## Resources
