@@ -30,8 +30,8 @@ def expectation_maximization(X, k, iterations=1000, tol=1e-5, verbose=False):
         converged = previous is not None and abs(likelihood - previous) <= tol
         done = converged or step == iterations
         if verbose and (step % 10 == 0 or done):
-            print("Log Likelihood after {} iterations: {:.5f}".format(
-                step, likelihood))
+            print("Log Likelihood after {} iterations: {}".format(
+                step, round(likelihood, 5)))
         if done:
             return pi, m, S, g, likelihood
 

@@ -13,7 +13,7 @@ def maximization(X, g):
             not g.size or g.shape[1] != n):
         return None, None, None
     if (X.dtype.kind not in 'iuf' or g.dtype.kind not in 'iuf' or
-            not np.isfinite(X).all() or np.any(g < 0) or
+            not np.isfinite(X).all() or not np.isfinite(g).all() or
             not np.allclose(g.sum(axis=0), 1)):
         return None, None, None
 
