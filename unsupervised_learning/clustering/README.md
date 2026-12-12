@@ -7,7 +7,7 @@ K-Means · Intra-cluster Variance · Choosing K · Gaussian Mixture Initializati
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white)
 
-[Unsupervised Learning](../README.md) · [Machine Learning](../../README.md) · [Repository](../../../README.md)
+[Unsupervised Learning](../README.md) · [Machine Learning](../../machine_learning/README.md) · [Repository](../../README.md)
 
 </div>
 
@@ -114,7 +114,7 @@ Install the dependencies and enter this directory from the repository root:
 
 ```bash
 python3 -m pip install numpy pycodestyle
-cd machine_learning/unsupervised_learning/clustering
+cd unsupervised_learning/clustering
 ```
 
 Run this example in a Python interpreter or save it as a script in this directory. Numbered module names are loaded with `__import__`.
@@ -155,5 +155,5 @@ pycodestyle 0-initialize.py 1-kmeans.py 2-variance.py 3-optimum.py 4-initialize.
 ## Resources
 
 - [Unsupervised Learning overview](../README.md): clustering methods, evaluation metrics, and data preparation.
-- [Machine Learning overview](../../README.md): related projects in this repository.
+- [Machine Learning overview](../../machine_learning/README.md): related projects in this repository.
 
