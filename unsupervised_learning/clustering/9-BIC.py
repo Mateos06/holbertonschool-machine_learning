@@ -16,7 +16,7 @@ def BIC(X, kmin=1, kmax=None, iterations=1000, tol=1e-5, verbose=False):
         kmax = n
     if type(kmin) is not int or type(kmax) is not int:
         return failure
-    if not 1 <= kmin <= kmax <= n:
+    if not 1 <= kmin < kmax <= n:
         return failure
 
     likelihoods = np.empty(kmax - kmin + 1)

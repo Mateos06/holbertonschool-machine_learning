@@ -93,7 +93,7 @@ Task 4 sets equal priors, uses K-means centroids as component means, and creates
 
 ### Model selection and hierarchical clustering
 
-For a full covariance model, the number of free parameters is $p = (k-1) + kd + kd(d+1)/2$. Task 9 selects the smallest BIC, computed as $p \ln(n) - 2\ell$ for total log likelihood $\ell$. The search includes both endpoints and defaults to `kmax=n`. Set a smaller upper bound for large datasets.
+For a full covariance model, the number of free parameters is $p = (k-1) + kd + kd(d+1)/2$. Task 9 selects the smallest BIC, computed as $p \ln(n) - 2\ell$ for total log likelihood $\ell$. The search requires `1 <= kmin < kmax <= n` and includes both endpoints. By default, `kmax=n`. Set a smaller upper bound for large datasets.
 
 Ward clustering merges the pair of groups that produces the smallest increase in within-cluster sum of squares. Task 12 cuts the resulting tree at distance `dist` and displays the dendrogram.
 
